@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
+import { Event } from './entities/event.entity.js';
 
 @Injectable()
 export class EventsService {
-  private readonly events = [
+  private readonly events: Event[] = [
     {
       id: 1,
       title: 'Rooftop Jazz Night',
@@ -28,8 +29,20 @@ export class EventsService {
     },
   ];
 
-  create(createEventDto: CreateEventDto) {
-    return 'This action adds a new event';
+  create(dto: CreateEventDto): Event {
+    const ids = this.events.map((e) => e.id);
+    const nextId = ids.length > 0 ? Math.max(...ids) + 1 : 1;
+
+    const event: Event = {
+      id: nextId,
+      title: dto.title,
+      venue: dto.venue,
+      date: dto.date,
+      seatsLeft: dto.capacity,
+    }
+
+    this.events.push(event);
+    return event;
   }
 
   findAll() {
@@ -51,6 +64,12 @@ export class EventsService {
   }
 
   remove(id: number) {
-    return `This action removes a #${id} event`;
+    const event = this.findOne(id);
+    const idx = this.events.indexOf(event);
+    
+    // delete item
+    this.events.splice(idx, 1);
+
+    return event;
   }
 }
