@@ -60,7 +60,9 @@ export class EventsService {
   }
 
   update(id: number, updateEventDto: UpdateEventDto) {
-    return `This action updates a #${id} event`;
+    const event = this.findOne(id);
+    Object.assign(event, updateEventDto);
+    return event;
   }
 
   remove(id: number) {
